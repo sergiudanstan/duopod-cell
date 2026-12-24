@@ -32,6 +32,23 @@ page.on("requestfailed", (r) => problems.push(`requestfailed: ${r.url()} ${r.fai
 await page.goto(url, { waitUntil: "load" });
 await page.waitForTimeout(3000);
 const canvas = await page.evaluate(() => { const c = document.querySelector("canvas"); return c ? [c.width, c.height] : null; });
+const expectPressed = async (selector, label) => {
+  const button = page.locator(selector);
+  await button.click();
+  if (await button.getAttribute("aria-pressed") !== "true") problems.push(label + " did not become selected");
+};
+const play = page.locator("#play");
+const before = await play.getAttribute("aria-label");
+await play.click();
+if (await play.getAttribute("aria-label") === before) problems.push("play/pause state did not change");
+await play.click();
+if (await play.getAttribute("aria-label") !== before) problems.push("play/pause did not restore state");
+await expectPressed('[data-view="top"]', "top view");
+await expectPressed('[data-view="iso"]', "isometric view");
+await expectPressed('[data-speed="2"]', "2x playback");
+await expectPressed('[data-speed="1"]', "1x playback");
+await expectPressed('button[data-panel="report-card"]', "report panel");
+if (!(await page.locator("#report-card").isVisible())) problems.push("report panel not visible");
 await browser.close();
 server.close();
 
