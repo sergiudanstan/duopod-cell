@@ -1,6 +1,6 @@
 {
   "name": "duopod-cell",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Browser digital twin of a conveyor-to-conveyor transfer cell with a ceiling-mounted 2-axis parallel robot",
   "license": "MIT",

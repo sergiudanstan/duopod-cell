@@ -9,7 +9,28 @@ A browser digital twin of a conveyor-to-conveyor transfer cell. A ceiling-mounte
 
 The robot works in the vertical plane across the two belts. On the infeed belt, a fixed end stop holds the carton in that plane. An escapement (blade + side clamp) lets the next carton go only after the robot has lifted the current one clear.
 
-**Live:** https://sergiudanstan.github.io/duopod-cell/ (procedural robot; the vendor CAD is never published).
+**[Launch the digital twin](https://sergiudanstan.github.io/duopod-cell/)** · [Releases](https://github.com/sergiudanstan/duopod-cell/releases) · [Physics counterpart](https://github.com/sergiudanstan/duopod-cell-mujoco)
+
+> Educational browser simulation. Model dimensions, timing, clearances and point-mass torque estimates do not certify physical equipment. No live robot connection is provided.
+
+## Cell workflow
+
+```mermaid
+flowchart LR
+  A[Infeed conveyor] --> B[Carton stop and escapement]
+  B --> C[Simulated 2-axis robot]
+  C --> D[Outfeed conveyor]
+```
+
+Explore the working envelope, program, joint state and simulation report. The online version uses procedural geometry; vendor CAD stays local.
+
+## Quick start
+
+```sh
+python3 -m http.server 8000
+```
+
+Open `http://localhost:8000/?cad=0` in a WebGL-capable browser to run the procedural model. The page uses Three.js from a CDN, so network access is needed.
 
 ## Robot data
 
@@ -41,7 +62,7 @@ The robot works in the vertical plane across the two belts. On the infeed belt, 
 
 Pick, place and travel points all lie inside the required 600 × 400 mm rectangle.
 
-Cycle:
+Modeled cycle (simulation estimates):
 - 1.60 s, 37.5 cartons/min;
 - peak TCP speed 2.5 m/s, peak acceleration 27 m/s²;
 - peak gearbox output torque 56 Nm. This is a point-mass estimate (τ = Jᵀ·m(a + g)) that ignores arm inertia. No vendor rating is published to compare it against.
@@ -53,7 +74,7 @@ node tools/build.mjs           # concatenate src/ into index.html
 node tests/run.mjs             # CAD pose, IK o FK, working range, cartons, overlaps, clearances, torque
 node tests/run.mjs --perturb   # escapement released on vacuum OK: overlap + clearance must fail (exit 1)
 node tools/shots.mjs           # stills, console errors, fps, CAD-vs-logic check (needs _cad/duopod.glb)
-node tools/record.mjs          # 1920x1080 film -> ~/Downloads/duopod_cell/duopod_cell.mp4
+node tools/record.mjs          # optional local recording
 ```
 
 ## Vendor CAD
@@ -75,4 +96,4 @@ When the page is served from localhost / 127.0.0.1 and `_cad/duopod.glb` exists,
 
 ## Development
 
-`index.html` is generated from `src/`; CI fails if the committed copy differs from a fresh `node tools/build.mjs`. `npm ci && npm test` runs the logic tests and the headless smoke test (needs Google Chrome). See [CONTRIBUTING.md](CONTRIBUTING.md) for branches and releases, [SECURITY.md](SECURITY.md) for reporting vulnerabilities, and [CHANGELOG.md](CHANGELOG.md) for history.
+`index.html` is generated from `src/`; CI fails if the committed copy differs from a fresh `node tools/build.mjs`. `npm ci && npm test` runs the logic tests and the headless smoke test (needs Google Chrome), including playback, viewpoints, speed and report-panel checks. See [CONTRIBUTING.md](CONTRIBUTING.md) for branches and releases, [SECURITY.md](SECURITY.md) for reporting vulnerabilities, and [CHANGELOG.md](CHANGELOG.md) for history.
